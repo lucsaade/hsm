@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Leitor ISBN • Kiosk (Single-file)</title>
+  <style>
+    :root { --bg:#0b0b0c; --fg:#f6f7fb; }
+    html,body{
+      margin:0;padding:0;height:100%;
+      background:var(--bg);color:var(--fg);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    }
+    .screen{
+      height:100vh;width:100vw;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:4vh 4vw;box-sizing:border-box;
+    }
+    .title{
+      text-align:center;line-height:1.2;font-weight:800;
+      font-size:clamp(22px,6.5vw,44px);
+      max-width:1000px;word-break:break-word;
+    }
+    .price{
+      margin-top:2vh;text-align:center;line-height:1.1;font-weight:900;
+      font-size:clamp(26px,8vw,72px);
+    }
+    .hidden{ display:none; }
+    #debug{
+      position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);color:#ddd;font-size:14px;padding:10px 12px;white-space:pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <div id="title" class="title"></div>
+    <div id="price" class="price"></div>
+  </div>
+  <div id="debug" class="hidden"></div>
+<script>
+  // Base embutida (gerada em 2025-11-06 02:00:44 a partir da sua planilha)
+  const BOOKS = {"9786587885049":{"title":"#umdiasemreclamar: descubra por que a gratidao pode mudar a sua vida","price":49.9},"9788535930917":{"title":"21 LICOES PARA O SECULO 21","price":94.9},"9788555781100":{"title":"25 anos de história de gestão de pessoas e negócios nas melhores empresas para trabalhar","price":64.9},"9788539654345":{"title":"A (R)EVOLUCAO DAS HABILIDADES PARA O FUTURO DO TRABALHO NA ERA DA INTELIGENCIA ARTIFICIAL","price":80.0},"9786584956230":{"title":"A ARTE DA GUERRA - SUN TZU - EDICAO DE LUXO ALMOFADADA","price":49.9},"9786555445848":{"title":"A ARTE DE FAZER PERGUNTAS TRANSFORMADORAS: DESBLOQUEIE A INOVACAO, ACELERE A TRANSFORMACAO E POTENCIALIZE OS RESULTADOS","price":79.9},"9788543105697":{"title":"A CORAGEM DE NAO AGRADAR - COMO A FILOSOFIA PODE AJUDAR VOCE A SE LIBERTAR DA OPINIAO DOS OUTROS, SUPERAR SUAS LIMITACOE","price":49.9},"9788543104331":{"title":"A CORAGEM DE SER IMPERFEITO: COMO ACEITAR A PROPRIA VULNERABILIDADE, VENCER A VERGONHA E OUSAR SER QUEM VOCE E","price":49.9},"9788546501755":{"title":"A CORAGEM PARA LIDERAR: TRABALHO DURO, CONVERSAS DIFICEIS, CORACOES PLENOS","price":54.9},"9786555444612":{"title":"A ESTRATEGIA DO MOTOR 2: COMO TORNAR A INOVACAO PARTE DO DIA A DIA DO SEU NEGOCIO","price":94.9},"9788543107028":{"title":"A ESTRATEGIA DO OCEANO AZUL - COMO CRIAR NOVOS MERCADOS E TORNAR A CONCORRENCIA IRRELEVANTE","price":69.9},"9788535938531":{"title":"A GERACAO ANSIOSA: COMO A INFANCIA HIPERCONECTADA ESTA CAUSANDO UMA EPIDEMIA DE TRANSTORNOS MENTAIS","price":79.9},"9786555442830":{"title":"A GRANDE ESTRATEGIA DE EVOLUCAO NOS NEGOCIOS: COMO DESENVOLVER UMA MENTALIDADE INOVADORA PARA VENCER EM UM MUNDO EM TRAN","price":74.9},"9788543107202":{"title":"A MORTE E UM DIA QUE VALE A PENA VIVER: E UM EXCELENTE MOTIVO PARA SE BUSCAR UM NOVO OLHAR PARA A VIDA","price":49.9},"9786555111101":{"title":"A PSICOLOGIA FINANCEIRA: LICOES ATEMPORAIS SOBRE FORTUNA, GANANCIA E FELICIDADE","price":49.9},"9786588523797":{"title":"A Potencia da Liderança Consciente","price":69.9},"9788576846550":{"title":"A SINDROME DA BOAZINHA: COMO CURAR SUA COMPULSAO POR AGRADAR","price":59.9},"9788551002490":{"title":"A SUTIL ARTE DE LIGAR O F*DA-SE: UMA ESTRATEGIA INUSITADA PARA UMA VIDA MELHOR","price":49.9},"9786555641233":{"title":"A UNICA COISA - A VERDADE SURPREENDENTEMENTE SIMPLES POR TRAS DE RESULTADOS EXTRAORDINARIOS","price":49.9},"9788555780714":{"title":"A great place to work for all","price":59.9},"9786584764668":{"title":"A inteligência oculta dos times","price":71.0},"9786555643558":{"title":"ACOLHENDO SUA CRIANCA INTERIOR: UMA ABORDAGEM INOVADORA PARA CURAR AS FERIDAS DA INFANCIA","price":59.9},"9788554126599":{"title":"ALEM DA LAMA: O EMOCIONANTE RELATO DO CAPITAO DOS BOMBEIROS QUE ATUOU NAS PRIMEIRAS HORAS DA TRAGEDIA EM MARIANA","price":69.8},"9786559792429":{"title":"ANALISE","price":69.9},"9786558101185":{"title":"ANCESTRAIS DO FUTURO-QUAL A MUDANCA QUE SEU MOVIMENTO ALCANCA?","price":69.9},"9788547001087":{"title":"ANTIFRAGIL (NOVA EDICAO): COISAS QUE SE BENEFICIAM COM O CAOS","price":129.9},"9786550472429":{"title":"APAIXONE-SE PELO PROBLEMA, NAO PELA SOLUCAO","price":76.9},"9788542215786":{"title":"ARRUME A SUA CAMA: PEQUENAS COISAS QUE PODEM MUDAR A SUA VIDA... E TALVEZ O MUNDO - 2  EDICAO","price":19.9},"9786555323603":{"title":"AS 48 LEIS DO PODER: EDICAO CONCISA","price":49.9},"9786555111811":{"title":"AS ARMAS DA PERSUASAO 2.0 - A NOVA EDICAO DO CLASSICO DE ROBERT B. CIALDINI SOBRE A ARTE DE INFLUENCIAR PESSOAS","price":59.9},"9788575428092":{"title":"AS ARMAS DA PERSUASAO: COMO INFLUENCIAR E NAO SE DEIXAR INFLUENCIAR","price":54.9},"9788543105291":{"title":"AS COISAS QUE VOCE SO VE QUANDO DESACELERA: COMO MANTER A CALMA EM UM MUNDO FRENETICO","price":59.9},"9786558104247":{"title":"ATITUDE TRANSFORMADORA: COMO ASSUMIR O PROTAGONISMO DA PROPRIA VIDA","price":59.9},"9786555114218":{"title":"AURORA: O DESPERTAR DA MULHER EXAUSTA","price":59.9},"9788555781971":{"title":"Adaptabilidade","price":129.9},"9786586119565":{"title":"Agile Strategy Management","price":69.9},"9786555446043":{"title":"Aprendizado Incidental: o poder do lifewide learning: Desperte para as oportunidades de aprendizado que já existem em sua vida e potencialize seu dese","price":89.0},"9788582892220":{"title":"BORA BATER META","price":69.0},"9786555648997":{"title":"CHEFE DE MIM: LIBERDADE FINANCEIRA SEM CARTEIRA ASSINADA","price":59.9},"9788543106632":{"title":"COMECE PELO PORQUE: COMO GRANDES LIDERES INSPIRAM PESSOAS E EQUIPES A AGIR","price":59.9},"9786555640762":{"title":"COMO FALAR EM PUBLICO E ENCANTAR AS PESSOAS","price":49.9},"9788543108681":{"title":"COMO FAZER AMIGOS E INFLUENCIAR PESSOAS","price":59.9},"9788571832640":{"title":"COMUNICACAO NAO VIOLENTA - NOVA EDICAO: TECNICAS PARA APRIMORAR RELACIONAMENTOS PESSOAIS E PROFISSIONAIS","price":99.5},"9786556259789":{"title":"CONECTADOS: CONSTRUINDO RELACIONAMENTOS PARA ALCANCAR O SUCESSO E CAUSAR UM IMPACTO DURADOURO","price":46.0},"9786556950556":{"title":"CORAGEM: E MAIS ALGUNS CES DA VIDA","price":45.0},"9788543110202":{"title":"CULTURAS DE CRESCIMENTO: COMO A CIENCIA DO MINDSET PODE TRANSFORMAR INDIVIDUOS, EQUIPES E ORGANIZACOES","price":69.9},"9786556928586":{"title":"Coisa de rico","price":89.9},"9788555782015":{"title":"Coloque os filhos no currículo","price":74.9},"9786586831801":{"title":"Comunicação e Governança: Parecer e Ser na Era da Transparência","price":70.0},"9786560960619":{"title":"Conectando o Futuro: estratégias de IA e transformação digital para líderes","price":110.0},"9788547001322":{"title":"DE PORTA EM PORTA","price":64.9},"9786555442151":{"title":"DE PROPOSITO: COLOQUE A INTENCAO CERTA NO SEU TRABALHO E PREENCHA SUA ROTINA DE SATISFACAO E SIGNIFICADO","price":74.9},"9786557124956":{"title":"DEIXA PRA LA: A TEORIA LET THEM","price":49.9},"9788543107752":{"title":"DESCUBRA SEUS PONTOS FORTES 2.0: STRENGHSFINDER 2.0","price":149.9},"9786555443882":{"title":"DESMARKETIZE-SE: O NOVO MARKETING NAO PARECE MARKETING","price":74.9},"9786556951218":{"title":"DOMINE SEU NEGOCIO COM IA: + DE 50 FERRAMENTAS","price":94.0},"9786556258140":{"title":"Diversidade e inclusão e suas dimensões - Vol. 3","price":79.9},"9786583090263":{"title":"E agora, RH?: O papel estrategico do RH: analisando as entregas da area sob a perspectiva da alta administracao","price":68.9},"9786555442014":{"title":"ECONOMIA DA INFLUENCIA: TRANSFORME A NARRATIVA DA SUA MARCA EM SEU MAIOR ATIVO E ADAPTE SEU NEGOCIO PARA TER RESULTADOS","price":74.9},"9786553931947":{"title":"EMPLOYER BRANDING: CRIE UMA MARCA EMPREGADORA FORTE E COM PROPOSITO PARA ATRAIR E ENGAJAR AS PESSOAS DE QUE SEU NEGOCIO","price":59.9},"9788542218756":{"title":"ESPECIALISTA EM PESSOAS: SOLUCOES BIBLICAS E INTELIGENTES PARA LIDAR COM TODO TIPO DE GENTE","price":65.9},"9788543102146":{"title":"ESSENCIALISMO: A DISCIPLINADA BUSCA POR MENOS","price":59.9},"9788550828008":{"title":"Economia guiada por IA: criando valor com Inteligencia Artificial sem substituir os humanos","price":82.9},"9788555780837":{"title":"Escute o que ela diz","price":64.9},"9786587953762":{"title":"FALAR EM PUBLICO E PARA VOCE!","price":52.0},"9786555644449":{"title":"FEEDBACKS PRODUTIVOS (SUA CARREIRA EM 20 MINUTOS - HBR)","price":29.9},"9788539005352":{"title":"FOCO","price":89.9},"9786598044725":{"title":"Felicidade: o novo paradigmada governança","price":69.0},"9788582891025":{"title":"GAMIFICATION 2ED","price":79.0},"9786553934887":{"title":"GANHE O MUNDO SEM PERDER A ALMA: O QUE A SABEDORIA MILENAR NOS ENSINA SOBRE DINHEIRO E ESPIRITUALIDADE","price":69.9},"9788541404310":{"title":"GESTAO DE PESSOAS DE A A ZEN","price":67.2},"9788545202295":{"title":"GESTAO DO AMANHA - TUDO O QUE VOCE PRECISA SABER SOBRE GESTAO, INOVACAO E LIDERANCA PARA VENCER NA 4  REVOLUCAO INDUSTRI","price":84.9},"9786555440782":{"title":"GESTAO PROFISSIONAL NA PRATICA: ELEVE O NIVEL DE EXCELENCIA DO SEU NEGOCIO, ACOMPANHE AS METRICAS QUE FAZEM A DIFERENCA","price":74.9},"9786558371243":{"title":"GESTOR PELA PRIMEIRA VEZ: UM GUIA CLASSICO PARA QUEM ENFRENTA UM NOVO DESAFIO NA CARREIRA","price":64.9},"9786586119688":{"title":"Great leader to work","price":69.9},"9788535928198":{"title":"HOMO DEUS","price":94.9},"9788550807560":{"title":"Habitos atomicos: um metodo facil e comprovado de criar bons habitos e se livrar dos maus","price":60.9},"9786558021896":{"title":"IGUALDADE: SIGNIFICADO E IMPORTANCIA","price":59.9},"9786581776206":{"title":"IMPLACAVEIS: COMO NOS CONQUISTAMOS O MUNDO (VOL.1)","price":69.9},"9786555606997":{"title":"ISSO VOCE NAO APRENDE EM HARVARD: OS ENSINAMENTOS DE UM DOS MAIORES EMPRESARIOS DE TODOS OS TEMPOS","price":49.9},"9786598044718":{"title":"LENTES DA GOVERNANCA - ASPECTOS DE LONGEVIDADE PARA NEGOCIOS EM FAMILIA","price":67.0},"9788545201939":{"title":"LIDER DE RESULTADO - O PODER DA GESTAO QUE ENTENDE DE GENTE, DESENVOLVE PESSOAS E MULTIPLICA RESULTADOS","price":74.9},"9786586551129":{"title":"LIDER, UM ESPECIALISTA NO IMPOSSIVEL: HISTORIAS REAIS, ESTUDOS E TECNICAS DE LIDERANCA QUE JA AJUDARAM MUITAS PESSOAS CO","price":87.9},"9786555442403":{"title":"LIDERANCA DISRUPTIVA: HABILIDADES E COMPETENCIAS TRANSFORMADORAS PARA LIDERAR NA GESTAO DO AMANHA","price":84.9},"9786553933026":{"title":"LIDERES QUE CURAM","price":59.9},"9786555441833":{"title":"LUIZA HELENA - MULHER DO BRASIL","price":74.9},"9788551012260":{"title":"LUTOS CORPORATIVOS: COMO LIDAR COM A DOR E O SOFRIMENTO DE COLABORADORES E MANTER O BOM DESEMPENHO NA SUA EMPRESA","price":49.9},"9786559227938":{"title":"Lider, lidere: O impacto da sua atitude","price":64.9},"9786584764637":{"title":"Livre para falar - Como a segurança psicológica pode ser","price":79.0},"9786555203110":{"title":"Lugar de Potencia: Licoes de carreira e lideranca de mais de 10 mil entrevistas, cafes e reunioes","price":90.0},"9786550940355":{"title":"MANUAL ANTICAPACITISTA - O QUE VOCE PRECISA SABER PARA SE TORNAR UMA PESSOA ALIADA CONTRA O CAPACITISMO","price":63.0},"9788579308512":{"title":"MANUAL DE PERSUASAO DO FBI","price":49.9},"9786555640786":{"title":"ME POUPE! (EDICAO ATUALIZADA): 10 PASSOS PARA NUNCA MAIS FALTAR DINHEIRO NO SEU BOLSO","price":59.9},"9786580435005":{"title":"METANOIA","price":69.9},"9786555648263":{"title":"MINDSET DE CRESCIMENTO: COMO SUPERAR O PARADOXO DA PERFORMANCE E FAZER DA EXPERIMENTACAO E DO ERRO SEUS MAIORES ALIADOS","price":59.9},"9788547000240":{"title":"MINDSET: A NOVA PSICOLOGIA DO SUCESSO","price":89.9},"9788555781087":{"title":"Manual de sobrevivência para o mundo corporativo","price":59.9},"9786587019932":{"title":"Marketing do futuro: Um metodo para resolver desafios de marketing em mercados de plataformas","price":99.0},"9788555780585":{"title":"Mentoria organizacional","price":44.9},"9788555780998":{"title":"Mentoring","price":44.9},"9786586551716":{"title":"NACAO DOPAMINA: POR QUE O EXCESSO DE PRAZER ESTA NOS DEIXANDO INFELIZES E O QUE PODEMOS FAZER PARA MUDAR (LEIA TAMBEM NA","price":79.8},"9788543108186":{"title":"NAO TENHA MEDO DE SER CHEFE: UM PASSO A PASSO PARA SE TORNAR O LIDER DE QUE SUA EQUIPE PRECISA","price":49.9},"9788543108056":{"title":"NEGOCIE COMO SE SUA VIDA DEPENDESSE DISSO: UM EX-AGENTE DO FBI REVELA AS TECNICAS DA AGENCIA PARA CONVENCER AS PESSOAS","price":59.9},"9786556091327":{"title":"NEUROCIENCIA PARA LIDERES: COMO LIDERAR PESSOAS E EMPRESAS PARA O SUCESSO","price":69.9},"9788550815275":{"title":"Nao comecou com voce: como o trauma familiar herdado nos define e como dar um fim a esse ciclo","price":62.9},"9786550475499":{"title":"Nao e milagre!","price":64.9},"9788535937817":{"title":"Nexus: Uma breve história das redes de informação, da Idade da Pedra à inteligência artificial","price":94.9},"9786550475451":{"title":"Ninguem se importa: ate saber o quanto voce se importa","price":59.9},"9786555646740":{"title":"O ATO CRIATIVO: UMA FORMA DE SER","price":59.9},"9788543105543":{"title":"O CAMINHO DO ARTISTA: DESPERTE O SEU POTENCIAL CRIATIVO E ROMPA SEUS BLOQUEIOS","price":59.9},"9786553934313":{"title":"O CODIGO DA NOBREZA: A PROVOCANTE JORNADA DA ESSENCIA HUMANA","price":59.9},"9788555781735":{"title":"O Código Secreto do Vendedor","price":74.9},"9788551002421":{"title":"O EGO E SEU INIMIGO: COMO DOMINAR SEU PIOR ADVERSARIO","price":59.9},"9788555781636":{"title":"O Futuro Nasceu Antes","price":64.9},"9788502124042":{"title":"O JEITO DISNEY DE ENCANTAR OS CLIENTES: DO ATENDIMENTO EXCEPCIONAL AO NUNCA PARAR DE CRESCER E ACREDITAR","price":64.9},"9788584391608":{"title":"O LIVRO QUE VOCE GOSTARIA QUE SEUS PAIS TIVESSEM LIDO: (E SEUS FILHOS FICARAO GRATOS POR VOCE LER)","price":74.9},"9788542236910":{"title":"O MANUAL DA EMPRESA ANTIRRACISTA","price":69.9},"9786555442816":{"title":"O MELHOR ADMINISTRADOR DO MUNDO: TUDO O QUE VOCE PRECISA SABER PARA CONSTRUIR SEU FUTURO EM ADMINISTRACAO","price":74.9},"9788545203292":{"title":"O NOVO CODIGO DA CULTURA: VIDA OU MORTE NA ERA EXPONENCIAL","price":74.9},"9786559212323":{"title":"O PACTO DA BRANQUITUDE","price":54.9},"9788545202219":{"title":"O PODER DA AUTORRESPONSABILIDADE: LIVRO DE BOLSO - A FERRAMENTA COMPROVADA QUE GERA ALTA PERFORMANCE E RESULTADOS EM POU","price":25.0},"9788539008827":{"title":"O PODER DO BEM-ESTAR: UM GUIA PARA REDESENHAR O FUTURO DO TRABALHO","price":69.9},"9788546501458":{"title":"O PODER DO SUBCONSCIENTE","price":54.9},"9786584956193":{"title":"O PRINCIPE - EDICAO DE LUXO ALMOFADADA","price":49.9},"9786555658392":{"title":"O SEGREDO FINAL (ROBERT LANGDON - LIVRO 6)","price":79.9},"9788576576006":{"title":"O animal social","price":99.9},"9788550823171":{"title":"O lider em transformacao: os aprendizados frente aos novos desafios da economia digital","price":58.9},"9786558811664":{"title":"O livro secreto da carreira: Aquilo que nao te contaram, mas voce deveria saber","price":69.9},"9786598750275":{"title":"O mundo em gravidade zero - Com amor e sprey rosa","price":127.0},"9786599220654":{"title":"O mundo trata melhor os campeões","price":64.0},"9786587019734":{"title":"O que e estrategia?","price":69.0},"9788555781414":{"title":"O trabalho protege","price":69.9},"9788582850268":{"title":"OBRIGADO PELO FEEDBACK","price":114.9},"9788555781445":{"title":"Organizações Saudáveis","price":69.9},"9786555606157":{"title":"Outlive: A arte e a ciência de viver mais e melhor","price":79.9},"9786550472511":{"title":"PADROES DE ALTA PERFORMANCE","price":59.9},"9788539008124":{"title":"PENSAMENTO EFICAZ: COMO TRANSFORMAR SITUACOES COTIDIANAS EM RESULTADOS EXTRAORDINARIOS","price":84.9},"9786555649192":{"title":"PIPELINE DE LIDERANCA 3.0: COMO DESENVOLVER LIDERES NA ERA DIGITAL","price":59.9},"9786556950525":{"title":"PROGRAMADO PARA RESISTIR","price":64.0},"9788555781865":{"title":"Pilulas de Liderança","price":69.9},"9786586652765":{"title":"Por que eu quero mudar tanto e não consigo?","price":59.9},"9786598750251":{"title":"Quem Disse que não é para mim?","price":89.0},"9788539003839":{"title":"RAPIDO E DEVAGAR: DUAS FORMAS DE PENSAR","price":119.9},"9786556951492":{"title":"REVOLUCAO DA APRENDIZAGEM","price":89.0},"9786580435166":{"title":"RICO DE VERDADE","price":59.9},"9788535933925":{"title":"SAPIENS (NOVA EDICAO): UMA BREVE HISTORIA DA HUMANIDADE","price":94.9},"9786588523346":{"title":"SEJA EGOISTA COM SUA CARREIRA: DESCUBRA COMO COLOCAR VOCE EM PRIMEIRO LUGAR EM SUA JORNADA PROFISSIONAL E ALCANCE SEUS O","price":74.9},"9786555444728":{"title":"SEJA O LIDER QUE VOCE GOSTARIA DE TER COMO CHEFE: UMA JORNADA REAL SOBRE COMO DESENVOLVER SUA LIDERANCA, TRANSFORMAR EQU","price":74.9},"9786556951461":{"title":"SEJA PROTAGONISTA","price":79.0},"9786555641936":{"title":"SEM ESFORCO: TORNE MAIS FACIL O QUE E MAIS IMPORTANTE","price":59.9},"9786560960329":{"title":"SO PODIA SER MULHER!","price":88.0},"9786552010667":{"title":"Solo para Liderança: sentimentos possíveis","price":80.0},"9788527739702":{"title":"TELEMEDICINA DE LOGISTICA E TELESSAUDE INTEGRADA","price":292.0},"9786555649505":{"title":"TERAPIA NA COZINHA: COMO A COMIDA NUTRE O CORPO, CONSTROI MEMORIAS E TRANSFORMA VIDAS","price":59.9},"9788575422427":{"title":"TRANSFORMANDO SUOR EM OURO","price":54.9},"9788555782091":{"title":"Universidade corporativa digital: Da estratégia à transformação","price":74.9},"9786555644661":{"title":"VOCE AGUENTA SER FELIZ?: COMO CUIDAR DA SAUDE MENTAL E FISICA PARA TER QUALIDADE DE VIDA","price":59.9},"9788555782053":{"title":"Você é do tamanho da sua comunicação","price":74.9},"9786556252346":{"title":"WALKING THE TALK: A CULTURA ATRAVES DO EXEMPLO","price":109.9}};
+
+  function normalizeISBN(s) {
+    if (!s) return "";
+    s = String(s).trim();
+    return s.replace(/[^0-9Xx]/g, "").toUpperCase();
+  }
+
+  function pickFirstDefined(arr) {
+    for (const v of arr) if (v !== undefined && v !== null && String(v).trim() !== "") return v;
+    return null;
+  }
+
+  function extractISBNFromURL() {
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+    const keys = ['isbn','code','ean','q','barcode','isbn13','ean13','search'];
+    let raw = pickFirstDefined(keys.map(k => params.get(k)));
+    if (!raw && url.hash) raw = url.hash.replace(/^#/, '');
+
+    const href = decodeURIComponent(window.location.href);
+
+    if (!raw) {
+      const mLbl = href.match(/(?:EAN(?:_?13)?|ISBN(?:-?13)?|CODE|BARCODE)\s*[:=]\s*([0-9Xx\-\s]{10,})/i);
+      if (mLbl && mLbl[1]) raw = mLbl[1];
+    }
+
+    if (!raw) {
+      const m13 = href.match(/(97[89][0-9]{10})/);
+      const m10 = href.match(/([0-9]{9}[0-9Xx])/);
+      raw = (m13 && m13[1]) || (m10 && m10[1]) || '';
+    }
+    const norm = normalizeISBN(raw || '');
+    return { raw, norm, href, params: Object.fromEntries(params.entries()) };
+  }
+
+  function fmtBRL(v) { try { return Number(v).toLocaleString('pt-BR', {style:'currency',currency:'BRL'}); } catch(e) { return v; } }
+  function show(title, price) { document.getElementById('title').textContent = title || ''; document.getElementById('price').textContent = price || ''; }
+
+  function debug(obj) {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('debug') === '1') {
+      const box = document.getElementById('debug');
+      box.classList.remove('hidden');
+      box.textContent = JSON.stringify(obj, null, 2);
+    }
+  }
+
+  (function run() {
+    const info = extractISBNFromURL();
+    debug({ step:'extracted', info });
+
+    if (!info.norm) { show('', ''); return; }
+
+    const data = BOOKS[info.norm];
+    debug({ step:'lookup', found: !!data });
+
+    if (data) {
+      const title = data.title || '';
+      const price = (data.price != null) ? fmtBRL(data.price) : '';
+      show(title, price);
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('isbn', info.norm);
+        history.replaceState(null, '', url.toString());
+      } catch(e){}
+    } else {
+      show('Não encontrado', '');
+    }
+  })();
+</script>
+</body>
+</html>
